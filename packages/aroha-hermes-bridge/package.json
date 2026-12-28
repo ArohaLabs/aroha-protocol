@@ -31,11 +31,11 @@
     "@aroha-sdk/core": "^2.0.0",
     "@aroha-sdk/mcp-bridge": "^3.0.0",
     "@aroha-sdk/registry": "^2.0.0",
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.3"
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
     "@types/node": "^22.20.5"
   },
   "license": "Apache-2.0",

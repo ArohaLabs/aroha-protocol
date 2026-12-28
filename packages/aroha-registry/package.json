@@ -60,10 +60,10 @@
   "dependencies": {
     "@aroha-sdk/core": "^2.0.0",
     "@noble/ed25519": "^2.1.0",
-    "@noble/hashes": "^2.4.0"
+    "@noble/hashes": "^2.5.1"
   },
   "peerDependencies": {
-    "ethers": "^6.13.0"
+    "ethers": "^6.18.0"
   },
   "peerDependenciesMeta": {
     "ethers": {
@@ -71,10 +71,10 @@
     }
   },
   "devDependencies": {
-    "typescript": "^7.0.2",
-    "vitest": "^5.0.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
     "@types/node": "^22.20.5",
-    "ethers": "^6.13.0"
+    "ethers": "^6.18.0"
   },
   "license": "Apache-2.0",
   "homepage": "https://github.com/ArohaLabs/aroha-protocol/tree/main/packages/aroha-registry#readme",

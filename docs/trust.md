@@ -53,14 +53,14 @@ Repository access: five accounts hold access (three admin, two write); only one 
 |-------|--------|--------|
 | Protocol specification | ✅ v1.0 published (draft-quality; changes go through the spec process) | [aroha-1.0.md](spec/aroha-1.0.md) |
 | W3C Community Group | ⬜ Not yet proposed | [CHARTER.md](https://github.com/ArohaLabs/aroha-protocol/blob/main/CHARTER.md) is a draft; nothing has been submitted to W3C |
-| W3C Agent Identity Registry Protocol CG | ⬜ Not joined — **owner to join** | An existing CG (proposed 2026-04-24) whose scope covers an agent DID method, agent credentials and revocation. Joining it, and submitting `did:aroha` and the KEL as input, replaces proposing a separate CG. Owner: @projectmed99. Target: 2026-11-30. |
+| W3C Agent Identity Registry Protocol CG | ⬜ Not joined — **owner to join** | An existing CG (proposed 2026-04-24) whose scope covers an agent DID method, agent credentials and revocation. Joining it, and submitting `did:aroha` and the KEL as input, replaces proposing a separate CG. Owner: @projectmed99. The target of 2026-11-30 passed without a record of joining; a new date is an **owner decision**. |
 | `did:aroha` DID method | ✅ Listed in the W3C DID Extensions registry since 2026-11-14 ([w3c/did-extensions#766](https://github.com/w3c/did-extensions/pull/766), merged). A registry listing is not a W3C standard or an endorsement | [did-method.md](spec/did-method.md) |
 | Mandates as JWTs (spec §6.10) | 🔄 Specified and implemented (2026-11-05) in the TypeScript and Python SDKs, the reference MCP server (verification) and the registry server; **unreleased**, not in Go or Java, and not tested against any hosted assistant. An Aroha profile of JWS/JWT with RFC 9396 `authorization_details`; not an IETF or OAuth standard, and no authorization server issues it | [mandate-jwt.md](integrations/mandate-jwt.md) |
 | Web identities (spec §4.7) | 🔄 Specified and implemented (2026-11-05) in the TypeScript and Python SDKs, the reference MCP server and the registry server (opt-in, and the public reference registry has not been redeployed); **unreleased**, not in Go or Java, and not tested against any hosted assistant (runbook written, not run). Uses the document format of an IETF OAuth draft (Client ID Metadata Document) for a purpose that draft does not define | [web-identities.md](integrations/web-identities.md) |
 | CNCF Sandbox proposal | ⬜ Draft only, not submitted | [cncf-sandbox-proposal.md](spec/cncf-sandbox-proposal.md) |
 | npm packages | ✅ Published (without npm provenance — see [Release integrity](#release-integrity)); release `npm-v2026.10.19` (2026-10-19) published 32 packages, including `@aroha-sdk/core` and `@aroha-sdk/credentials` 2.0.0 | `@aroha-sdk/*` on npmjs.com; stability tiers in [COMPATIBILITY.md](https://github.com/ArohaLabs/aroha-protocol/blob/main/COMPATIBILITY.md) |
 | TypeScript SDK | ✅ Reference implementation | `@aroha-sdk/core`, `@aroha-sdk/credentials`, `@aroha-sdk/registry` |
-| Python SDK | 🔄 Beta — `aroha` 2.0.0 released 2026-10-19 (`python-v2.0.0`) | `aroha` on PyPI |
+| Python SDK | 🔄 Beta — `aroha` 2.1.0 released 2026-10-28 (`python-v2.1.0`) | `aroha` on PyPI |
 | Go SDK | 🔄 Partial — envelope, signatures, spending and task mandates, conversation profile verification, registry client, saga; not released | [feature matrix](sdks/feature-matrix.md) |
 | Java SDK | 🔄 Partial — envelope, signatures, spending and task mandates, conversation profile verification, registry client, saga; 174 automated tests; not released | [feature matrix](sdks/feature-matrix.md) |
 | Maven Central publishing | ⬜ **Not operational** — owner must provision `SONATYPE_*` / `GPG_*` secrets; the workflow fails fast without them | [publish-maven.yml](https://github.com/ArohaLabs/aroha-protocol/blob/main/.github/workflows/publish-maven.yml) |
@@ -78,7 +78,7 @@ Repository access: five accounts hold access (three admin, two write); only one 
 | Item | Status | Detail |
 |------|--------|--------|
 | Independent security review / SOC 2 | ⬜ Auditor not selected; no SOC 2 report | See [security/review-scope.md](security/review-scope.md) |
-| Threat model | 🔄 Draft | See [security/threat-model.md](security/threat-model.md) |
+| Threat model | 🔄 Draft | See [security/threat-model.md](security/threat-model.md). What is out of reach of the design: [What Aroha does not protect against](limits.md) |
 | Published security advisories | None published | Fixes are recorded as CHANGELOG security entries. Private vulnerability reporting is enabled (since 2026-10-25); no GitHub security advisory has been published yet |
 | Incident response process | 🔄 Draft — single maintainer, manual process | See [security/incident-response.md](security/incident-response.md) |
 | Responsible disclosure | 🔄 Published — GitHub private vulnerability reporting or email | [Report a vulnerability](https://github.com/ArohaLabs/aroha-protocol/security/advisories/new), or email contact@aroha-labs.com with the subject "SECURITY" ([SECURITY.md](https://github.com/ArohaLabs/aroha-protocol/blob/main/SECURITY.md)) |
@@ -170,7 +170,7 @@ The [release quality gate](https://github.com/ArohaLabs/aroha-protocol/blob/main
 | Java SDK | `java-v<version>` |
 | Go SDK | `sdks/go/v<version>` |
 
-No tags or GitHub releases exist in this public repository yet; the 2.0.0 release tags (`npm-v2026.10.19`, `python-v2.0.0`) were made in the private development repository. Older tags of the form `v1.2.3` and `python-sdk-v*` are **legacy** and are not recognised by the gate.
+The only tag and GitHub release in this public repository is `python-v2.1.0` (2026-10-28); the 2.0.0 release tags (`npm-v2026.10.19`, `python-v2.0.0`) were made in the private development repository. Older tags of the form `v1.2.3` and `python-sdk-v*` are **legacy** and are not recognised by the gate.
 
 The gate's CHANGELOG check requires the tag to appear under a **dated release heading** in CHANGELOG.md, not under `[Unreleased]`.
 
@@ -194,4 +194,4 @@ GTM PDFs and third-party PDFs were removed from the working tree before the repo
 
 ---
 
-*Last updated: 2026-11-16 (`did:aroha` row; other rows as of 2026-10-26). Maintained by the core maintainer. Update this page whenever any status row changes.*
+*Last updated: 2026-12-30 (Python SDK, W3C community group and release-tag rows, checked against PyPI and GitHub; `did:aroha` row as of 2026-11-16; other rows as of 2026-10-26). Maintained by the core maintainer. Update this page whenever any status row changes.*

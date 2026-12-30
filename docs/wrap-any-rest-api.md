@@ -103,7 +103,7 @@ That's 52 lines. **Any REST API. Same pattern.**
 
 ## Adding saga support (Reserve → Commit → Cancel)
 
-For write operations that need atomic rollback, extend the handler with three extra cases:
+For write operations that a caller may need to cancel, extend the handler with three extra cases:
 
 ```typescript
 // In-memory reservation store
@@ -149,7 +149,7 @@ async function onMessage(envelope: ArohaEnvelope, respond: (r: ArohaEnvelope) =>
 }
 ```
 
-The saga pattern adds ~25 lines. Total: **~75 lines** for a fully atomic, Aroha-capable proxy agent.
+The saga pattern adds ~25 lines. Total: **~75 lines** for an Aroha-capable proxy agent with reserve, commit and cancel. This handler cancels a reservation only; to undo a committed deal, `ArohaCancel` must also delete it in the CRM.
 
 ---
 

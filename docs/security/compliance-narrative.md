@@ -20,7 +20,7 @@ Aroha is an open-source protocol, not a SaaS service. Formal SOC 2 certification
 
 - **Cryptographic controls** (CC6, CC7) are built into the protocol — all agent communications are signed with Ed25519 and optionally encrypted.
 - **Access controls** (CC6) are enforced via DID-based authentication — no unauthenticated agent invocation is possible.
-- **Availability** (A1) is supported by the saga pattern's automatic rollback, preventing partial state that could block recovery.
+- **Availability** (A1) is supported by the saga pattern, which sends cancellations for committed steps when a later step fails. It reduces partial state; a cancellation that a provider refuses needs a person.
 - **Change management** (CC8) uses a CI and release quality gate. A repository ruleset on `main` requires a pull request with one approving review from a code owner, required status checks and signed commits; the three organisation admins can bypass it. There is a single maintainer, so review depth is still a **manual process**.
 
 > **Status legend:** ✅ enforced by code or a verified setting · ✅ (config) available in code, operator must configure · 🔄 partial · **Manual process** done by a person, not enforced · **Not enforced** control not active.
@@ -58,7 +58,7 @@ Aroha is an open-source protocol, not a SaaS service. Formal SOC 2 certification
 | CC7.2 — Monitor for configuration changes | CI/release gate run on changes; ruleset on `main` with required status checks | 🔄 Enforced by ruleset; organisation admins can bypass |
 | CC7.3 — Response to threats | Incident response playbook (incident-response.md); single maintainer | 🔄 Draft; manual process |
 | CC7.4 — Evaluation and communication of security events | Responsible disclosure by email or GitHub private vulnerability reporting (SECURITY.md); CHANGELOG security entries | 🔄 Partial |
-| CC7.5 — Recovery from events | Saga automatic rollback; durable saga state store | ✅ |
+| CC7.5 — Recovery from events | Saga compensation on failure (a refused cancellation is a **manual process**); durable saga state store | 🔄 |
 
 ### CC8 — Change Management
 
@@ -75,7 +75,7 @@ Aroha is an open-source protocol, not a SaaS service. Formal SOC 2 certification
 |-----------|--------------|--------|
 | A1.1 — Capacity planning | Saga timeout configuration; registry rate limiting | ✅ (config) |
 | A1.2 — Environmental threats | Cloud-native design; stateless agents with external state store | ✅ |
-| A1.3 — Recovery | Saga rollback on failure; durable saga state prevents data loss | ✅ |
+| A1.3 — Recovery | Saga compensation on failure (a refused cancellation is a **manual process**); durable saga state | 🔄 |
 
 ---
 

@@ -7,6 +7,7 @@ To add Aroha to an existing agent, follow the `aroha-integrate` Agent Skill: wra
 ## Start here
 
 - [What Aroha is (and is not)](positioning.md): scope, the four questions, market fit
+- [What Aroha does not protect against](limits.md): limits, and when OAuth, OPA or JWTs are enough
 - [Support matrix](support-matrix.md): frameworks, harnesses, agents, models, SDKs, status and published versions
 - [Quickstart](quickstart.md): issue and verify a mandate chain
 - [MCP quickstart](quickstart-mcp.md): mandates over MCP

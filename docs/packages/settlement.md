@@ -19,7 +19,7 @@ npm install @aroha-sdk/settlement
 
 The Aroha protocol kernel (`@aroha-sdk/core`) strictly handles messaging and identity. It has no opinion on whether an agent interaction is free, paid via API keys, metered by quota, or settled atomically via smart contracts.
 
-By injecting a settlement strategy into the `SagaEngine`, you ensure that payment and quota deductions are perfectly synchronised with the `Reserve → Commit → Cancel` lifecycle of the agent saga. If a saga rolls back, funds are unconditionally refunded and quotas are released.
+By injecting a settlement strategy into the `SagaEngine`, payment and quota deductions follow the `Reserve → Commit → Cancel` lifecycle of the agent saga. When a saga is cancelled, the engine asks the strategy to refund and to release the quota. Whether money comes back depends on the strategy and the payment provider behind it.
 
 ---
 
@@ -139,7 +139,7 @@ const saga = new SagaEngine(client, orchestratorDID, privateKey, {
 
 ### 5. `PostgresSettlement`
 
-Enterprise Web2 settlement backend — tracks saga reservations and outcomes in a Postgres database. No blockchain, no IPFS. Ideal for internal enterprise deployments where you want the Aroha saga guarantees (atomic commit/rollback) without touching a smart contract.
+Enterprise Web2 settlement backend — tracks saga reservations and outcomes in a Postgres database. No blockchain, no IPFS. Ideal for internal enterprise deployments where you want saga reservations and outcomes recorded durably without touching a smart contract.
 
 ```bash
 npm install pg          # peer dependency

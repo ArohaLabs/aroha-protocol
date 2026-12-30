@@ -95,10 +95,10 @@
   <p>
     The <strong>Aroha Protocol (Aroha)</strong> is an open,
     decentralized protocol for agent-to-agent communication, discovery, and
-    atomic multi-agent transactions. It defines how AI agents from different
+    coordinated multi-agent transactions. It defines how AI agents from different
     organizations discover each other, establish identity and trust, exchange
     cryptographically signed messages, and coordinate complex multi-step tasks
-    that either fully succeed or fully roll back using a distributed saga pattern.
+    with compensation when a step fails, using a distributed saga pattern.
     Multi-step coordination (sagas) and preference context are defined as
     extensions in a companion extensions document.
   </p>
@@ -265,8 +265,10 @@
           (<a href="did-aroha-method-1.0.html#forms">DID Method → Forms</a>).</li>
       <li><strong>Composable</strong> — Complex tasks are assembled from atomic,
           single-purpose agents.</li>
-      <li><strong>Atomic</strong> — Multi-agent transactions either fully succeed
-          or fully roll back (saga pattern, defined in the extensions document).</li>
+      <li><strong>Compensating</strong> — When a step of a multi-agent transaction
+          fails, the steps already committed are compensated in reverse order (saga
+          pattern, defined in the extensions document). Compensation is not
+          atomicity: a provider can refuse, delay or charge for a cancellation.</li>
       <li><strong>Open standards</strong> — Built on W3C DIDs, JSON-LD, Ed25519,
           and EVM smart contracts.</li>
       <li><strong>Protocol-application separation</strong> — The protocol defines
@@ -446,7 +448,7 @@
         metadata, a signed proof, and a typed body.</dd>
 
     <dt><dfn>saga</dfn></dt>
-    <dd>An atomic multi-agent transaction pattern. All participating agents
+    <dd>A multi-agent transaction pattern with compensation. All participating agents
         must successfully reserve and commit for the transaction to succeed.
         On any failure, all committed steps are compensated in LIFO order.</dd>
 

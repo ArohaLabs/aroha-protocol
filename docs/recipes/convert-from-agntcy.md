@@ -143,7 +143,7 @@ export function agntcyCapToAroha(id: string): string {
 ### Step 5 — Saga emulation for write capabilities
 
 Agntcy `POST /invoke` is stateless — there's no native hold. For write capabilities
-that need atomicity in multi-agent sagas, implement the Aroha saga pattern:
+that take part in multi-agent sagas, implement the Aroha saga pattern:
 
 ```typescript
 case "ArohaReserve": {

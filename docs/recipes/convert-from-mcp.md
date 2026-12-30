@@ -4,7 +4,7 @@
 # Recipe: Converting an MCP Server to Aroha
 
 Model Context Protocol (MCP) servers expose **tools** over JSON-RPC (stdio or HTTP).
-Aroha extends MCP with Ed25519 identity, atomic sagas, and registry-based discovery.
+Aroha extends MCP with Ed25519 identity, sagas, and registry-based discovery.
 
 The `@aroha-sdk/mcp-bridge` package handles bidirectional translation:
 - `arohaAgentToMcpTools()` — exposes a Aroha agent's capabilities as MCP tools

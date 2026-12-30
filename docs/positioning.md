@@ -50,6 +50,8 @@ Everything in the reference implementation either answers one of these questions
 | A payments network or checkout protocol | AP2, Visa Intelligent Commerce, Mastercard Agent Pay, ACP | Spending mandates map onto their mandate envelopes; Aroha covers the non-payment actions around them |
 | A blockchain project | — | The registry is a signed witness. On-chain contracts in `contracts/` are optional and not part of the core |
 | A marketplace or commerce platform | — | `@aroha-sdk/commerce` and `@aroha-sdk/settlement` remain as extensions; they are not the product |
+| Protection against a wrong decision, prompt injection or a compromised machine | Model evaluation, input filtering, sandboxing, monitoring | A valid mandate shows that an action was allowed, not that it was wise. See [What Aroha does not protect against](limits.md) |
+| Needed inside one company with one identity provider | OAuth, OPA or Cedar, short-lived tokens | See [When you do not need Aroha](limits.md#when-you-do-not-need-aroha) |
 | A memory product | — | Shared rooms with scoped memory are the reference demonstration of the authority model in a chat with several people and agents |
 
 ## Where Aroha sits in the market
@@ -66,7 +68,7 @@ The market view behind this summary, with sources, is maintained privately by th
 
 ## Why this approach is efficient
 
-- **No new infrastructure for the common case.** A verifier needs the token and nothing else: `did:aroha:z` identifiers commit to their own key, so checking a chain makes no network call. Measured: a two-link chain (person → agent → agent) verifies in **3.6 ms p50 / 4.4 ms p95** on a developer laptop ([B6](benchmark-methodology.md#b6--mandate-chain-verification-offline); indicative only until re-run on the controlled benchmark environment). Revocation adds one cached lookup or a push subscription.
+- **No new infrastructure for the common case.** A verifier needs the token and nothing else: `did:aroha:z` identifiers commit to their own key, so checking a chain makes no network call. Measured: a two-link chain (person → agent → agent) takes **3.6 ms on one developer machine and 6.8 ms on another** (p50), and about twice that for four links ([B6](benchmark-methodology.md#b6--mandate-chain-verification-offline); one process, no revocation check, indicative only). A revocation check adds a registry lookup, cached or not, or a push subscription.
 - **No per-hop round trip to a central server.** Delegation happens by the delegating agent signing a narrower mandate, not by asking an authorization server for a new token at every hop.
 - **Adopt at the edge, not by migration.** One verify call in a handler, one wrapper around an MCP server, or the remote MCP connector. Existing agents, IdPs and frameworks stay.
 - **Standards over invention where they exist.** MCP authorization (RFC 9728, client ID metadata documents), SSF/CAEP security event tokens, A2A signed agent cards, OpenTelemetry. Aroha defines only what they do not: attenuating mandates and verifiable receipts.

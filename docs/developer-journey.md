@@ -11,7 +11,7 @@ This guide follows a single capability — a currency converter — from a 60-se
 
 Most agent frameworks start with the AI. Aroha starts with the *network*.
 
-The core insight: an AI agent that can't prove its identity, can't negotiate terms, and can't settle atomically is just a chatbot with a job title. Aroha gives agents the primitives that humans already rely on — credentials, contracts, and payments — without requiring a central authority to issue or enforce any of them.
+The core insight: an AI agent that can't prove its identity, can't negotiate terms, and can't settle what it owes is just a chatbot with a job title. Aroha gives agents the primitives that humans already rely on — credentials, contracts, and payments — without requiring a central authority to issue or enforce any of them.
 
 The protocol is deliberately layered:
 
@@ -286,9 +286,9 @@ const server = new ArohaServer({
 
 To check a request yourself, `await policy.evaluate(capability, params, senderDID)` returns `{ outcome: "allow" | "deny", violatedRule?, reason? }`.
 
-### Step 4 — Use the saga flow for atomic transactions (optional extension)
+### Step 4 — Use the saga flow for multi-step transactions (optional extension)
 
-Sagas are an optional extension, not part of the core protocol ([extensions document](spec/extensions.md)). The three-phase saga prevents double-billing and partial failures. `@aroha-sdk/micro`'s `.on()` registers capability handlers only, so handle the saga message types in the `ArohaServer` `onMessage` handler from Step 2:
+Sagas are an optional extension, not part of the core protocol ([extensions document](spec/extensions.md)). The three-phase saga lets a caller hold every step before committing any, and cancel the committed ones when a later step fails. It reduces partial failures; it cannot rule them out. `@aroha-sdk/micro`'s `.on()` registers capability handlers only, so handle the saga message types in the `ArohaServer` `onMessage` handler from Step 2:
 
 ```typescript
 onMessage: async (envelope, respond) => {

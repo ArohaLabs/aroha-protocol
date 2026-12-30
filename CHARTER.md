@@ -23,7 +23,7 @@ As AI systems increasingly act autonomously — browsing the web, calling APIs, 
 
 - **Verifiable identity** so every agent interaction can be traced to a cryptographic principal
 - **Signed message envelopes** so every request and response carries a non-repudiable proof of origin
-- **Saga coordination** so multi-step agentic workflows can commit and compensate atomically
+- **Saga coordination** so multi-step agentic workflows can commit, and compensate when a step fails
 - **Pluggable settlement** so agents can transact value — from API credits to fiat-pegged tokens — without coupling to any specific payment network
 - **Privacy-preserving consent** so human principals maintain control over data shared by their agents
 

@@ -365,7 +365,7 @@ except ArohaTransportError as e:
 
 ### `SagaEngine`
 
-Coordinates atomic 3-phase transactions across multiple agents.
+Coordinates reserve / commit / compensate transactions across multiple agents.
 
 ```python
 from aroha.orchestrator import SagaEngine, SagaStep

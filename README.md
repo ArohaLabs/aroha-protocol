@@ -75,9 +75,9 @@ Agents now act for people and hand work to other agents and tools, often run by 
 |----------|--------------------|
 | **Per-hop credentials** (API keys, OAuth tokens) | Each hop enforces its own key. The person's limit, purpose and expiry are lost along the way. |
 | **Framework guardrails** | Checks inside one codebase. Nothing survives the hop to another vendor's agent. |
-| **Aroha Mandates** | A signed chain back to the person. Scope can only narrow. Any verifier checks it offline; revocation is pushed; every action, allowed or refused, gets a signed receipt. |
+| **Aroha Mandates** | A signed chain back to the person. Scope can only narrow. Any verifier checks it offline; revocation is pushed; every action, allowed or refused, can be recorded in a signed receipt. |
 
-Aroha answers four questions for every action: **who is acting, what were they allowed to do, can it be stopped, and what actually happened.** It works with MCP, A2A and your identity provider rather than replacing them. See [what Aroha is (and is not)](docs/positioning.md).
+Aroha answers four questions for every action: **who is acting, what were they allowed to do, can it be stopped, and what actually happened.** It works with MCP, A2A and your identity provider rather than replacing them. See [what Aroha is (and is not)](docs/positioning.md) and [what it does not protect against](docs/limits.md).
 
 ---
 
@@ -86,7 +86,7 @@ Aroha answers four questions for every action: **who is acting, what were they a
 1. **Human issues a mandate** — signs an `IntentMandate` with authorized actions, a spending cap, and a TTL. Cryptographically bound to the receiving agent's DID.
 2. **Any agent attenuates** — delegates a strict subset of that scope to the next agent, signed by the delegating agent. Scope narrows, never widens.
 3. **Every agent verifies** — before acting, an agent verifies the mandate chain back to its human origin, offline. A forged, altered, widened or expired link fails verification.
-4. **Revoke and prove** — the person can revoke at any time; the registry witness pushes the revocation to verifiers. Every allowed or refused action produces a signed receipt.
+4. **Revoke and prove** — the person can revoke at any time; the registry witness pushes the revocation to verifiers. Every allowed or refused action can be recorded in a signed receipt.
 5. **Deploy in your existing stack** — bridges for MCP, LangChain, A2A, and Composio. Mandate verification drops in in two lines.
 
 ---

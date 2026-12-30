@@ -156,6 +156,7 @@ automatically aborts and does not send any commits.
 When a provider returns `ArohaError` during the **Commit** phase, the `SagaEngine`
 triggers LIFO compensation (`ArohaCancel`) for all previously committed steps.
 
-`ArohaCancel` handlers MUST always succeed — if a cancel fails, the `SagaEngine`
-logs the failure and continues compensating the remaining steps. Providers should
-never return `ArohaError` in response to `ArohaCancel`.
+`ArohaCancel` handlers should be safe to repeat and should succeed whenever the
+provider can undo the step. When it cannot, return `Aroha_CANCEL_FAILED` rather
+than an acknowledgement: the `SagaEngine` logs the failure and continues
+compensating the remaining steps, and a person has to settle the one that failed.

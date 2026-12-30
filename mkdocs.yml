@@ -141,6 +141,7 @@ nav:
     - Developer Journey: developer-journey.md
     - The Problem: problem-statement.md
     - What Aroha Is (and Is Not): positioning.md
+    - What Aroha Does Not Protect Against: limits.md
     - Support Matrix: support-matrix.md
     - Architecture: architecture.md
     - Protocol Layers: protocol-layers.md

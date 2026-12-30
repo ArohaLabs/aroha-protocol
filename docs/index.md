@@ -31,6 +31,7 @@ who is acting, what a person allowed, how to stop it, and a receipt anyone can v
 [Get Started](quickstart.md){ .md-button .md-button--primary }
 [The Problem We Solve](problem-statement.md){ .md-button }
 [What Aroha Is (and Is Not)](positioning.md){ .md-button }
+[Limits](limits.md){ .md-button }
 [View on GitHub](https://github.com/ArohaLabs/aroha-protocol){ .md-button }
 
 </div>

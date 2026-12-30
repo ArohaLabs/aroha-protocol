@@ -162,7 +162,7 @@ Each figure is from a run on the date given; re-run before quoting. Commit hashe
 | Python SDK tests | 476 passed (framework suites skip unless installed) | 2026-10-19 | `pytest` in `sdks/aroha-py` |
 | Java SDK tests | 174 passed (TypeScript interop included) | 2026-10-19 | `mvn test` in `sdks/java` |
 | Go SDK tests | 244 passed, `go vet` clean | 2026-10-19 | `go test ./...` in `sdks/go` |
-| Mandate chain verification (2 links, offline) | 3.6 ms p50 · 4.4 ms p95 | 2026-10-19, developer laptop — indicative | `npm run benchmark:b6` |
+| Mandate chain verification (2 links, offline, no revocation check) | 3.6 ms p50 · 4.4 ms p95 on one machine; 6.8 ms · 7.6 ms on another | 2026-10-19 and 2026-12-30, developer machines — indicative | `npm run benchmark:b6` |
 | Agent Skills valid (`agentskills validate`) | 4 / 4 | 2026-10-19 | see `skills/README.md` |
 | Independent implementations | 0 | — | — |
 | Security audit | Not yet | — | [review scope](security/review-scope.md) |

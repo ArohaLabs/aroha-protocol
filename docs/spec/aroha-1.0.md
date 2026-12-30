@@ -31,7 +31,7 @@
 
 ## Abstract
 
-Aroha (Aroha Protocol) is an open, decentralized protocol for agent-to-agent communication, discovery, and atomic multi-agent transactions. It defines how AI agents from different organizations discover each other, establish identity and trust, exchange messages securely, and coordinate complex multi-step tasks that either fully succeed or fully roll back. Multi-step coordination (sagas) and preference context are defined as extensions in a companion [extensions document](extensions.md).
+Aroha (Aroha Protocol) is an open, decentralized protocol for agent-to-agent communication, discovery, and coordinated multi-agent transactions. It defines how AI agents from different organizations discover each other, establish identity and trust, exchange messages securely, and coordinate complex multi-step tasks, with compensation when a step fails. Multi-step coordination (sagas) and preference context are defined as extensions in a companion [extensions document](extensions.md).
 
 Aroha is language-agnostic and framework-agnostic. It defines a protocol specification (this document), not an implementation. Any agent that correctly implements these rules can interoperate with any other Aroha agent.
 
@@ -42,7 +42,7 @@ Aroha is language-agnostic and framework-agnostic. It defines a protocol specifi
 1. **Decentralized** — No central authority controls agent discovery or registration.
 2. **Self-sovereign identity** — Every agent owns its cryptographic identity. No registry or other third party can revoke it; only the identity itself or, for an E-form agent, the person named as its controller can rotate, recover or revoke it ([DID Method → Forms](did-method.md#forms)).
 3. **Composable** — Complex tasks are assembled from atomic, single-purpose agents.
-4. **Atomic** — Multi-agent transactions either fully succeed or fully roll back (saga pattern, defined in the [extensions document](extensions.md)).
+4. **Compensating** — When a step of a multi-agent transaction fails, the steps already committed are compensated in reverse order (saga pattern, defined in the [extensions document](extensions.md)). Compensation is not atomicity: a provider can refuse, delay or charge for a cancellation.
 5. **Open standards** — Built on W3C DIDs, JSON-LD, Ed25519, EVM smart contracts.
 6. **Protocol-application separation** — The protocol defines envelopes and handshakes. Applications decide what to do with messages.
 

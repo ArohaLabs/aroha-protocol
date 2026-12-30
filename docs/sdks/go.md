@@ -344,7 +344,7 @@ doc, err := client.FetchDIDDocument("http://localhost:3001")
 
 ### `SagaEngine`
 
-Coordinates atomic 3-phase transactions.
+Coordinates reserve / commit / compensate transactions.
 
 ```go
 import "github.com/ArohaLabs/aroha-protocol/sdks/go/aroha/orchestrator"

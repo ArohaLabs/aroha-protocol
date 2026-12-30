@@ -5,7 +5,7 @@
 
 The A2A (Agent2Agent) protocol — an open Linux Foundation project — uses JSON message passing with `taskId`/`messageId`
 fields and `role: "ROLE_USER" | "ROLE_AGENT"` semantics (A2A 1.0). Aroha adds Ed25519 identity, replay protection,
-atomic sagas, and registry discovery on top of the same JSON-over-HTTP foundation.
+sagas, and registry discovery on top of the same JSON-over-HTTP foundation.
 
 The `@aroha-sdk/a2a-bridge` package handles the message format translation.
 
@@ -110,7 +110,7 @@ case "ArohaRequest": {
 
 ### Step 4 — Add saga handlers (optional but recommended)
 
-A2A has no reservation concept. To make bookings atomic, add reserve/commit/cancel:
+A2A has no reservation concept. To let a caller hold a booking and cancel it if another step fails, add reserve/commit/cancel:
 
 ```typescript
 case "ArohaReserve": {

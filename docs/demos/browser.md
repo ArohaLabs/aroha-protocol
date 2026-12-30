@@ -46,7 +46,7 @@ node scripts/vc-demo.mjs
 **Features:**
 
 - Two selectable scenarios — toggle between them at the top of the page
-- **Scenario 1 — Travel Booking:** 4 agents (Personal, Flight, Hotel, Payment) book a Tokyo business trip atomically across 3 providers
+- **Scenario 1 — Travel Booking:** 4 agents (Personal, Flight, Hotel, Payment) book a Tokyo business trip as one saga across 3 providers
 - **Scenario 2 — Enterprise IT Incident Response:** DevOps Agent uses GitHub + Jira agents to open an incident ticket and tracking issue; saga pauses for human rollback approval before committing
 - Real signed Aroha envelopes — inspect every Ed25519 proof
 - Human-in-the-loop: flight/hotel selection, payment confirmation, rollback approval

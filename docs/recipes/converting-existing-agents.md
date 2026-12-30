@@ -202,7 +202,7 @@ Implement reserve / commit / cancel. The three rules are:
 
 1. **`ArohaReserve`** — hold inventory, return a `reservationToken`
 2. **`ArohaCommit`** — finalize; **must be idempotent** (same token → same result)
-3. **`ArohaCancel`** — compensating transaction; must always succeed even if commit already ran
+3. **`ArohaCancel`** — compensating transaction; must be safe to repeat, and must work after a commit. If the outside system refuses, report the failure honestly
 
 ```typescript
 // In-process store — replace with your DB / cache in production
@@ -510,7 +510,7 @@ curl http://localhost:3001/.well-known/aroha-agent.json | jq .id
 ### Phase 3 — Saga (transactional only)
 - [ ] `ArohaReserve` issues a unique `reservationToken`
 - [ ] `ArohaCommit` is **idempotent** (same token → same result)
-- [ ] `ArohaCancel` always succeeds and triggers compensation logic
+- [ ] `ArohaCancel` is safe to repeat, triggers compensation logic, and reports a compensation that failed
 - [ ] Reservation state persisted to durable storage
 
 ### Phase 4 — Registry

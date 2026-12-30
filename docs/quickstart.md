@@ -129,7 +129,7 @@ npx @aroha-sdk/cli doctor http://localhost:3001
 
 ## Run the full demo
 
-Want to see multi-agent sagas, payments, and rollback in action?
+Want to see multi-agent sagas, payments, and compensation in action?
 
 ```bash
 git clone https://github.com/ArohaLabs/aroha-protocol
@@ -140,8 +140,8 @@ npm run demo:vc
 This runs two scripted terminal scenarios with simulated agents (~35 seconds):
 
 !!! example "Scenario 1 — Travel Saga"
-    PersonalAgent books a Tokyo trip atomically across FlightAgent and HotelAgent.
-    Demonstrates multi-party saga, atomic rollback, and AI-driven orchestration.
+    PersonalAgent books a Tokyo trip as one saga across FlightAgent and HotelAgent.
+    Demonstrates multi-party saga, compensation when a step fails, and AI-driven orchestration.
 
 !!! example "Scenario 2 — Hedge Fund Analyst"
     HedgeFundAgent pays $0.20 to TwitterScraperMCP for real-time BTC sentiment.

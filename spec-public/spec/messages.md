@@ -138,7 +138,7 @@ Orchestrator → Provider. Accept the current terms.
 
 ---
 
-## Saga (atomic transactions)
+## Saga (reserve, commit, compensate)
 
 ### ArohaReserve
 
@@ -193,7 +193,7 @@ Provider → Orchestrator. Commitment confirmed.
 
 ### ArohaCancel
 
-Orchestrator → Provider. Compensating transaction — cancel and roll back.
+Orchestrator → Provider. Compensating transaction — cancel what was reserved or committed.
 
 ```typescript
 // body

@@ -28,7 +28,7 @@ ANTHROPIC_API_KEY=sk-ant-... npm run demo:vc
 
 ## Scenario 1 — Travel Saga
 
-PersonalAgent books a Tokyo trip atomically across FlightAgent and HotelAgent.
+PersonalAgent books a Tokyo trip as one saga across FlightAgent and HotelAgent.
 
 ```
 ▶  Scenario 1: Travel Saga
@@ -65,9 +65,9 @@ PersonalAgent books a Tokyo trip atomically across FlightAgent and HotelAgent.
 
 **What this proves:**
 
-- Multi-party atomic saga across independent agents
+- Multi-party saga across independent agents
 - LLM drives every decision (intent → selection → summary)
-- Rollback would trigger if either commit failed
+- If either commit failed, the saga would send cancellations for the steps already committed
 
 ---
 

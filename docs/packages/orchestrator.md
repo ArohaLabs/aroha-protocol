@@ -17,7 +17,10 @@ npm install @aroha-sdk/orchestrator
 
 ## SagaEngine
 
-Executes atomic multi-agent transactions. All participants either commit or all roll back.
+Coordinates a multi-agent transaction: reserve every step, commit them in order, and if one fails, send a cancellation for each step already committed.
+
+!!! warning "Compensation, not atomicity"
+    The engine sends and tracks cancellations. It cannot make another company honour one. A provider can refuse, be unreachable, or charge a fee, and an email that was sent stays sent. Put the hard-to-undo steps last, use a person's approval before them, and handle a failed cancellation as work for a person.
 
 ```typescript
 import { SagaEngine } from "@aroha-sdk/orchestrator";

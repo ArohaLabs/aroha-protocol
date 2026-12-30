@@ -13,6 +13,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Version
 
 ### Changed
 
+- **Saga wording corrected in the specifications and docs (editorial, no protocol change):** a saga compensates; it is not atomic. "Either fully succeed or fully roll back", "unconditionally refunded" and "cancel must always succeed" are gone, because a provider can refuse, delay or charge for a cancellation.
+- **New page, [What Aroha does not protect against](docs/limits.md):** the limits of a mandate, what a stolen key allows, who decides which roots to trust, and when OAuth, OPA or JWTs are enough without Aroha.
+- **Speed figures state their conditions:** two machines, no revocation check, no network.
 - **Specifications, editorial only (no protocol change):** every defined term in the protocol and DID method specifications is now linked from the text, so both render with no ReSpec warnings.
 - **DID method specification, clarity only (no protocol change):** a new "Operations by form" table states Create, Read, Update and Deactivate for the named form, the E-form and the z-form in one place, and a new "Resolution" subsection says where an E-form resolver gets the Key Event Log: from the party presenting the DID, or from a configured KEL source such as a registry's `GET /v1/kel/{did}`, verified either way. Both follow review comments on the W3C registration ([w3c/did-extensions#766](https://github.com/w3c/did-extensions/pull/766)).
 - **`did:aroha` is listed in the W3C DID Extensions registry** ([w3c/did-extensions#766](https://github.com/w3c/did-extensions/pull/766), merged 2026-11-14). The trust page, the charter, both specifications and the registration notes now say so. A registry listing is not a W3C standard or an endorsement.

@@ -388,7 +388,7 @@ Map<String, Object> doc = client.fetchDIDDocument("http://localhost:3001");
 
 ## `com.arohalabs.orchestrator.SagaEngine`
 
-Coordinates atomic 3-phase transactions. Virtual threads handle parallel reserve operations.
+Coordinates reserve / commit / compensate transactions. Virtual threads handle parallel reserve operations.
 
 ```java
 import com.arohalabs.orchestrator.SagaEngine;

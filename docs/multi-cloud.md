@@ -16,7 +16,7 @@ A2A standardises how one agent discovers another (Agent Cards), sends it message
 
 - **Delegated authority** — who authorised this agent to spend money or take this action on a human's behalf, within what limits, and can a verifier check the whole delegation chain?
 - **Per-message accountability** — a signature over each message that the receiver can keep as evidence.
-- **Atomic multi-agent transactions** — reserve / commit / cancel across several agents, with compensation when one step fails.
+- **Coordinated multi-agent transactions** — reserve / commit / cancel across several agents, with compensation when one step fails.
 
 Platform agent products (Amazon Bedrock Agents, Salesforce Agentforce, Microsoft Copilot Studio, Vertex AI agents) each add their own authorisation and orchestration on top, and those do not carry across vendors.
 
@@ -51,7 +51,7 @@ Each cloud's agent keeps its existing reasoning framework (LangChain, Semantic K
 
 - A `did:aroha:` identity with an Ed25519 keypair
 - The ability to publish signed capability manifests
-- The ability to participate in cross-vendor atomic sagas (optional orchestration extension, `@aroha-sdk/orchestrator`)
+- The ability to participate in cross-vendor sagas (optional orchestration extension, `@aroha-sdk/orchestrator`)
 
 ---
 
@@ -64,7 +64,7 @@ The procurement agent (Azure) needs to:
 2. Create a GitHub seat (Azure Copilot)
 3. Generate an invoice entry (Bedrock agent)
 
-Without Aroha: three bespoke integrations, three different auth schemes, no atomic rollback if step 3 fails.
+Without Aroha: three bespoke integrations, three different auth schemes, and no shared way to undo step 2 if step 3 fails.
 
 With Aroha (sagas use the optional orchestration extension, [`@aroha-sdk/orchestrator`](spec/extensions.md)):
 ```typescript
@@ -91,7 +91,7 @@ const result = await saga.execute([
 ]);
 ```
 
-If the SAP agent rejects the invoice, the GitHub seat is atomically rolled back. The human approval gate fires before any money moves. Every message is cryptographically signed — the Salesforce agent's response is verifiable by the Azure agent without a shared trust root.
+If the SAP agent rejects the invoice, the saga sends the GitHub agent a cancellation for the seat and records whether it was honoured. The human approval gate fires before any money moves. Every message is cryptographically signed — the Salesforce agent's response is verifiable by the Azure agent without a shared trust root.
 
 ---
 
@@ -153,7 +153,7 @@ Same pattern — import `@aroha-sdk/core`, call `validateEnvelope()`, respond wi
 |---------|--------------|------|
 | Cross-cloud auth | OAuth 2.0 federation (complex) | Ed25519 DIDs (self-sovereign) |
 | Cross-cloud discovery | Hardcoded URLs | Registry-based capability lookup |
-| Cross-cloud atomic transactions | Not supported | Saga reserve/commit/cancel (optional extension) |
+| Cross-cloud transactions with compensation | Not supported | Saga reserve/commit/cancel (optional extension) |
 | Vendor portability | Locked to cloud IAM | Portable keypair, any cloud |
 | Open governance | Vendor-controlled | Open draft specification (Apache-2.0); joining an existing W3C Community Group is planned, not started |
 | Privacy / GDPR | Vendor data plane sees all | Signed envelopes, consent tokens |

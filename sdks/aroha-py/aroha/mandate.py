@@ -506,11 +506,25 @@ def verify_mandate(
     )
 
 
+class _Missing:
+    """The type of "not given", so that None can mean "not checked"."""
+
+    def __repr__(self) -> str:
+        return "<required>"
+
+
+_MISSING: Any = _Missing()
+
+_REVOCATION_NOT_STATED = (
+    "is_revoked is required: pass a revocation hook, or None to state that revocation is not checked"
+)
+
+
 def verify_mandate_chain(
     token: str,
     resolve_key: Optional[KeyResolver] = None,
     expected_root: Optional[str] = None,
-    is_revoked: Optional[RevocationCheck] = None,
+    is_revoked: Optional[RevocationCheck] = _MISSING,
     now: Optional[TimeLike] = None,
     clock_tolerance_ms: int = DEFAULT_CLOCK_TOLERANCE_MS,
     *,
@@ -531,6 +545,9 @@ def verify_mandate_chain(
     does not outlive the parent; time windows; ``is_revoked(mandate_id,
     grantor)`` (fails closed if it raises). A legacy v1 token is accepted only if it is itself a root.
 
+    ``is_revoked`` is required: a hook, or ``None`` to say this verifier does not
+    check revocation. Left out, every token is refused.
+
     ``now`` is Unix ms or a datetime. ``clock_tolerance_ms`` applies to
     not-before checks only (issuedAt, validFrom), never to expiry.
 
@@ -539,6 +556,8 @@ def verify_mandate_chain(
     fails the link). ``require_person_root`` / ``expected_root_person``
     require the root grantor to be a person E-DID.
     """
+    if is_revoked is _MISSING:
+        return MandateVerificationResult(False, reason=_REVOCATION_NOT_STATED)
     parsed = _parse_mandate_token(token)
     if isinstance(parsed, str):
         return MandateVerificationResult(False, reason=parsed)

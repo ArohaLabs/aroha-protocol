@@ -26,10 +26,17 @@ from aroha.mandate import (
     issue_intent_mandate,
     mandate_signing_payload_v2,
     verify_mandate,
-    verify_mandate_chain,
+    verify_mandate_chain as _verify_chain,
 )
 from aroha.timeutil import iso_ms
 
+
+# verify_mandate_chain refuses a call that says nothing about revocation (see
+# test_revocation_required.py). These tests are about other rules, so they
+# state "not checked" unless a test passes its own hook.
+def verify_mandate_chain(*args, **kwargs):
+    kwargs.setdefault("is_revoked", None)
+    return _verify_chain(*args, **kwargs)
 
 def b64u(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode()

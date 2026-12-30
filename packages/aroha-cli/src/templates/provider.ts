@@ -70,6 +70,8 @@ AROHA_PRIVATE_KEY=
 # When set, every ArohaRequest / ArohaReserve must carry a mandate whose signed
 # chain verifies back to exactly this DID and is granted to the caller.
 AROHA_MANDATE_ROOT_DID=
+# Registry to check mandate revocations against. Empty: revocation is not checked.
+AROHA_MANDATE_REGISTRY_URL=
 `;
 }
 
@@ -144,7 +146,7 @@ function saveKeyToEnvFile(hex: string): void {
 // ─── src/mandate.ts ───────────────────────────────────────────────────────────
 
 function mandateTs(): string {
-  return `import { verifyMandateChain, resolveContentAddressedKey } from "@aroha-sdk/credentials";
+  return `import { verifyMandateChain, resolveContentAddressedKey, httpRevocationCheck } from "@aroha-sdk/credentials";
 import type { ArohaEnvelope } from "@aroha-sdk/core";
 
 /**
@@ -169,10 +171,16 @@ import type { ArohaEnvelope } from "@aroha-sdk/core";
  * Keys: the default resolver derives keys from content-addressed
  * \`did:aroha:z…\` DIDs. For registry-named DIDs pass a registry-backed
  * resolver; for rotatable \`did:aroha:E…\` DIDs pass \`kelSource\` (see
- * createMandateKeyResolver in @aroha-sdk/credentials). To honour revocations,
- * pass an \`isRevoked\` hook — it is consulted for every link in the chain.
+ * createMandateKeyResolver in @aroha-sdk/credentials).
+ *
+ * Revocation: set AROHA_MANDATE_REGISTRY_URL and every link in the chain is
+ * checked against that registry (if it cannot be reached, the request is
+ * refused). Unset, revocation is NOT checked, a revoked mandate works until it
+ * expires, and a warning is printed at startup.
  */
 const ROOT_DID = process.env.AROHA_MANDATE_ROOT_DID?.trim() || undefined;
+const REGISTRY_URL = process.env.AROHA_MANDATE_REGISTRY_URL?.trim() || undefined;
+const isRevoked = REGISTRY_URL ? httpRevocationCheck(REGISTRY_URL) : null; // null: not checked
 
 if (process.env.AROHA_MANDATE_ISSUER_PUBLIC_KEY?.trim() && !ROOT_DID) {
   // Fail closed rather than silently stop enforcing after an upgrade.
@@ -186,6 +194,8 @@ if (ROOT_DID && !ROOT_DID.startsWith("did:")) {
 }
 if (!ROOT_DID) {
   console.warn("[mandate] AROHA_MANDATE_ROOT_DID is not set: requests are NOT checked for a mandate.");
+} else if (!REGISTRY_URL) {
+  console.warn("[mandate] AROHA_MANDATE_REGISTRY_URL is not set: revoked mandates are accepted until they expire.");
 }
 
 const GATED_TYPES = new Set<string>(["ArohaRequest", "ArohaReserve"]);
@@ -206,6 +216,7 @@ export async function mandateMiddleware(
   const result = await verifyMandateChain(token, resolveContentAddressedKey, {
     expectedRoot: ROOT_DID,         // authority must originate from this human
     expectedGrantee: envelope.from, // and be held by the DID that signed this envelope
+    isRevoked,                      // every link, or null when no registry is set
   });
   // Gate on chainVerified, not on \`valid\` alone.
   if (!result.valid || result.chainVerified !== true) {

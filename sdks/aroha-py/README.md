@@ -277,7 +277,7 @@ from aroha.mandate import (
 intent = issue_intent_mandate(human_did, agent_did, SpendingConstraints(500, allowed_merchants=[m]), human_key)
 cart = attenuate_to_cart(intent, provider_did, SpendingConstraints(42.07, allowed_merchants=[m]), agent_key)
 
-result = verify_mandate_chain(cart.token, expected_root=human_did)   # before moving money
+result = verify_mandate_chain(cart.token, expected_root=human_did, is_revoked=None)   # before moving money; None = revocation not checked
 assert result.valid and result.chain_verified
 ```
 
@@ -307,7 +307,7 @@ the same chain rules. The native token stays the default.
 ```python
 intent = issue_intent_mandate(human, assistant, SpendingConstraints(spend_limit_usd=500), human_key, format="jwt")
 cart = attenuate_to_cart(intent, shop, SpendingConstraints(spend_limit_usd=300), assistant_key)
-result = verify_mandate_chain(cart.token, expected_root=human, expected_grantee=shop)
+result = verify_mandate_chain(cart.token, expected_root=human, expected_grantee=shop, is_revoked=None)
 ```
 
 A JWT library verifies one link, not the chain: narrowing, linkage, the root
@@ -331,7 +331,7 @@ document = build_web_identity_document("https://agents.example.com/shopper", pub
 resolve_key = create_mandate_key_resolver(
     web=create_web_identity_resolver(allow_host=lambda hostname: hostname.endswith(".example.com")),
 )
-result = verify_mandate_chain(token, resolve_key, expected_root="https://accounts.example.com/people/kiri")
+result = verify_mandate_chain(token, resolve_key, expected_root="https://accounts.example.com/people/kiri", is_revoked=None)
 ```
 
 No redirects, HTTP 200 only, a 5 kB cap, a 5 s timeout, keys reused for at

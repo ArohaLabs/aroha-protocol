@@ -18,9 +18,14 @@ import {
   issueIntentMandate,
   issueTaskMandate,
   verifyMandate,
-  verifyMandateChain,
+  verifyMandateChain as verifyChain,
   SpendingConstraintViolation,
 } from "./mandate.js";
+
+// verifyMandateChain refuses a call that says nothing about revocation (see
+// revocation-required.test.ts). These tests are about other rules, so they
+// state "not checked" unless a test passes its own hook.
+const verifyMandateChain: typeof verifyChain = (token, resolveKey, opts) => verifyChain(token, resolveKey, { isRevoked: null, ...opts });
 
 interface Key { priv: Uint8Array; pub: Uint8Array; did: string }
 async function key(): Promise<Key> {

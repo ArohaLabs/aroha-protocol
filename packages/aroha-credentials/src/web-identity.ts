@@ -687,7 +687,7 @@ export async function resolveWebIdentity(identity: string, options: WebIdentityR
  * verifier then rejects the mandate (fail closed).
  *
  *   const resolveKey = createMandateKeyResolver({ web: true });          // did:aroha AND web identities
- *   const result = await verifyMandateChain(token, resolveKey, { expectedRoot: "https://agents.example.com/shopper" });
+ *   const result = await verifyMandateChain(token, resolveKey, { expectedRoot: "https://agents.example.com/shopper", isRevoked });
  */
 export function createWebIdentityResolver(options: WebIdentityResolverOptions = {}): MandateKeyResolver {
   const cache = new Map<string, CacheEntry>();

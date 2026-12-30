@@ -57,6 +57,7 @@ const payment = await attenuateToPayment(
 const result = await verifyMandateChain(payment.token, undefined, {
   expectedRoot: humanDID,          // the human authority must come from
   expectedGrantee: flightAgentDID, // the flight agent itself
+  isRevoked: null,                 // offline example; in production, a hook such as httpRevocationCheck(registryUrl)
 });
 // result.valid === true, result.chainVerified === true,
 // result.mandate?.constraints.spendLimitUsd === 300.
@@ -136,7 +137,7 @@ Tooling
 ## Already building agents? Add mandate verification in 2 lines.
 
 ```typescript
-import { verifyMandateChain } from "@aroha-sdk/credentials";
+import { verifyMandateChain, httpRevocationCheck } from "@aroha-sdk/credentials";
 
 // In your agent's request handler. HUMAN_ROOT_DID is the human you accept authority from;
 // MY_DID is this agent's own DID. The mandate travels in the signed Aroha envelope body
@@ -145,7 +146,7 @@ import { verifyMandateChain } from "@aroha-sdk/credentials";
 const { valid, chainVerified, mandate, reason } = await verifyMandateChain(
   envelope.body.credentialToken,
   undefined, // default resolver: content-addressed did:aroha:z… DIDs
-  { expectedRoot: process.env.HUMAN_ROOT_DID, expectedGrantee: MY_DID },
+  { expectedRoot: process.env.HUMAN_ROOT_DID, expectedGrantee: MY_DID, isRevoked: httpRevocationCheck(REGISTRY_URL) },
 );
 if (!valid || !chainVerified) {
   res.status(403).json({ error: reason });

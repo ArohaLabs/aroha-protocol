@@ -35,7 +35,7 @@ createAgent({ name: "weather-agent", port: 3001 })
     const { valid, chainVerified, reason } = await verifyMandateChain(
       mandateToken as string,
       undefined, // default resolver: content-addressed did:aroha:z… DIDs
-      { expectedRoot: process.env.AROHA_MANDATE_ROOT_DID },
+      { expectedRoot: process.env.AROHA_MANDATE_ROOT_DID, isRevoked: null }, // null = not checked; pass a hook in production
     );
     if (!valid || !chainVerified) return { error: reason, status: 403 };
 

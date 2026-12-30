@@ -319,8 +319,7 @@ describe("isRevoked: null is a quiet opt-out", () => {
     expect(r).toMatchObject({ ok: true, revocationChecked: false });
     await freshMandate.verifyMandateChain(m.token, undefined, { isRevoked: null });
     expect(warn).not.toHaveBeenCalled();
-    await freshMandate.verifyMandateChain(m.token);
-    expect(warn).toHaveBeenCalledTimes(1);
+    expect((await freshMandate.verifyMandateChain(m.token)).valid).toBe(false);
   });
 });
 

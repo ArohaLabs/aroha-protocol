@@ -19,7 +19,7 @@ import {
   issueIntentMandate,
   attenuateToCart,
   attenuateToPayment,
-  verifyMandateChain,
+  verifyMandateChain as verifyChain,
   verifyMandate,
   enforceSpendingConstraints,
   resolveContentAddressedKey,
@@ -27,6 +27,11 @@ import {
   type MandateRevocationCheck,
 } from "./mandate.js";
 import { governedVerification, GovernedProfileError, GOVERNED_PROFILE, checkGovernedPrerequisites } from "./governed.js";
+
+// verifyMandateChain refuses a call that says nothing about revocation (see
+// revocation-required.test.ts). These tests are about other rules, so they
+// state "not checked" unless a test passes its own hook.
+const verifyMandateChain: typeof verifyChain = (token, resolveKey, opts) => verifyChain(token, resolveKey, { isRevoked: null, ...opts });
 
 ed.etc.sha512Sync = (...m: Parameters<typeof sha512>) => sha512(...m);
 
@@ -198,24 +203,12 @@ describe("governed profile — each check fails closed", () => {
 });
 
 describe("non-governed defaults are unchanged", () => {
-  it("verifyMandateChain without a profile still accepts a self-consistent chain, and warns once about revocation", async () => {
-    vi.resetModules();
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      const fresh = await import("./mandate.js");
-      const w = await world();
-      const a = await fresh.verifyMandateChain(w.payment.token, undefined, { kelSource: w.kelSource });
-      const b = await fresh.verifyMandateChain(w.payment.token, undefined, { kelSource: w.kelSource });
-      expect(a.valid).toBe(true);
-      expect(b.valid).toBe(true);
-      const hits = warn.mock.calls.filter((c) => String(c[0]).includes("without isRevoked"));
-      expect(hits).toHaveLength(1);
-
-      warn.mockClear();
-      await fresh.verifyMandateChain(w.payment.token, undefined, { kelSource: w.kelSource, isRevoked: notRevoked });
-      expect(warn.mock.calls.filter((c) => String(c[0]).includes("without isRevoked"))).toHaveLength(0);
-    } finally {
-      warn.mockRestore();
-    }
+  it("verifyMandateChain without a profile still accepts a self-consistent chain, once revocation is stated", async () => {
+    const w = await world();
+    expect((await verifyChain(w.payment.token, undefined, { kelSource: w.kelSource, isRevoked: notRevoked })).valid).toBe(true);
+    expect((await verifyChain(w.payment.token, undefined, { kelSource: w.kelSource, isRevoked: null })).valid).toBe(true);
+    const unstated = await verifyChain(w.payment.token, undefined, { kelSource: w.kelSource });
+    expect(unstated.valid).toBe(false);
+    expect(unstated.reason).toMatch(/isRevoked is required/);
   });
 });

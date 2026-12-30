@@ -34,7 +34,7 @@ from aroha.mandate import (
     create_mandate_key_resolver,
     decode_mandate_token,
     issue_intent_mandate,
-    verify_mandate_chain,
+    verify_mandate_chain as _verify_chain,
 )
 from aroha.http_mandate import HTTP_MANDATE_HEADER, InMemoryHttpPresentationNonces, present_mandate_http, verify_http_mandate_request
 from aroha.mandate_jwt import sign_mandate_jwt
@@ -42,6 +42,14 @@ from aroha.messages import NonceRegistry, build_envelope, validate_envelope
 from aroha.task_mandate import issue_task_mandate, verify_task_mandate
 from aroha.timeutil import now_ms
 from aroha.web_identity import build_web_identity_document, create_web_identity_resolver
+
+
+# verify_mandate_chain refuses a call that says nothing about revocation (see
+# test_revocation_required.py). These tests are about other rules, so they
+# state "not checked" unless a test passes its own hook.
+def verify_mandate_chain(*args, **kwargs):
+    kwargs.setdefault("is_revoked", None)
+    return _verify_chain(*args, **kwargs)
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "node" / "interop.mjs"

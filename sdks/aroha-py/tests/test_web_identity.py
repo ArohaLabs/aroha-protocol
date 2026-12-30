@@ -33,7 +33,7 @@ from aroha.mandate import (
     attenuate_to_payment,
     create_mandate_key_resolver,
     issue_intent_mandate,
-    verify_mandate_chain,
+    verify_mandate_chain as _verify_chain,
 )
 from aroha.web_identity import (
     WEB_IDENTITY_MAX_DOCUMENT_BYTES,
@@ -52,6 +52,13 @@ from aroha.web_identity import (
     select_web_identity_key,
 )
 
+
+# verify_mandate_chain refuses a call that says nothing about revocation (see
+# test_revocation_required.py). These tests are about other rules, so they
+# state "not checked" unless a test passes its own hook.
+def verify_mandate_chain(*args, **kwargs):
+    kwargs.setdefault("is_revoked", None)
+    return _verify_chain(*args, **kwargs)
 
 def _find_vectors() -> Optional[Path]:
     env = os.environ.get("AROHA_WEB_IDENTITY_VECTORS")

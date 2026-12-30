@@ -40,11 +40,16 @@ import {
   issueIntentMandate,
   issueTaskMandate,
   mandateSigningPayloadV2,
-  verifyMandateChain,
+  verifyMandateChain as verifyChain,
   verifyTaskMandate,
 } from "./mandate.js";
 import { HTTP_MANDATE_HEADER, InMemoryHttpPresentationNonces, presentMandateHttp, verifyHttpMandateRequest } from "./http-mandate.js";
 import { governedVerification } from "./governed.js";
+
+// verifyMandateChain refuses a call that says nothing about revocation (see
+// revocation-required.test.ts). These tests are about other rules, so they
+// state "not checked" unless a test passes its own hook.
+const verifyMandateChain: typeof verifyChain = (token, resolveKey, opts) => verifyChain(token, resolveKey, { isRevoked: null, ...opts });
 
 ed.etc.sha512Sync = (...m: Parameters<typeof sha512>) => sha512(...m);
 

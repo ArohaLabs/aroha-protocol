@@ -34,7 +34,7 @@ from aroha.mandate import (
     issue_intent_mandate,
     mandate_signing_payload_v2,
     verify_mandate,
-    verify_mandate_chain,
+    verify_mandate_chain as _verify_chain,
 )
 from aroha.mandate_jwt import (
     MANDATE_JWT_TYP,
@@ -58,6 +58,13 @@ from aroha.task_mandate import (
 )
 from aroha.web_identity import WebIdentityResponse, build_web_identity_document, create_web_identity_resolver, ed25519_jwk_thumbprint
 
+
+# verify_mandate_chain refuses a call that says nothing about revocation (see
+# test_revocation_required.py). These tests are about other rules, so they
+# state "not checked" unless a test passes its own hook.
+def verify_mandate_chain(*args, **kwargs):
+    kwargs.setdefault("is_revoked", None)
+    return _verify_chain(*args, **kwargs)
 
 def _find_vectors() -> Optional[Path]:
     env = os.environ.get("AROHA_MANDATE_JWT_VECTORS")

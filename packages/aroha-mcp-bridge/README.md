@@ -182,7 +182,7 @@ calls with `requireMandate` are charged.
 - `opts.resolvePublicKey` — **required.** Resolves a caller DID to its Ed25519 public key, used to verify every request's signature. Use `registryPublicKeyResolver()` for the common case, or supply your own.
 - `opts.requireMandate` — when `true`, reject any request without a mandate chain to a trusted root granting the caller. Default `false`.
 - `opts.expectedRoot` / `opts.trustedRoots` / `opts.requirePersonRoot` + `opts.kelSource` (+ `kelStore`) — the root policy (one is required with `requireMandate`).
-- `opts.isRevoked` — revocation hook for every link (e.g. `httpRevocationCheck`).
+- `opts.isRevoked` — revocation hook for every link (e.g. `httpRevocationCheck`), or `null` to state that revocation is not checked. Required with `requireMandate`: `start()` refuses without it.
 - `opts.price` / `opts.capabilityPrices` — per-call price in USD (all tools / per tool name or capability id); advertised in pricing metadata and redeemed against payment mandates.
 - `opts.redemption` — `RedemptionStore` priced calls are charged to.
 - `opts.governed` — governed mode (see above).

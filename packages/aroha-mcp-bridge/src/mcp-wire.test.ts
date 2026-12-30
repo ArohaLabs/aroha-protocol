@@ -62,7 +62,7 @@ beforeAll(async () => {
     port,
     did: BRIDGE_DID,
     resolvePublicKey: resolver,
-    requireMandate: true,
+    requireMandate: true, isRevoked: null,
     expectedRoot: HUMAN_DID,
     mcp: {},
     handlers: { search: async (args) => { runs++; return { content: [{ type: "text", text: `found ${String(args.q)}` }] }; } },

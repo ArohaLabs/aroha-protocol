@@ -95,7 +95,7 @@ async function paymentChain(limit: number) {
 describe("wrapMcp root policy", () => {
   it("refuses to start with requireMandate and no expectedRoot / trustedRoots / kelSource", async () => {
     const agent = await wrapMcp([tool], {
-      name: "gate", port: await freePort(), did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true,
+      name: "gate", port: await freePort(), did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true, isRevoked: null,
       handlers: { aroha_quote: async () => ({ content: [] }) },
     });
     await expect(agent.start()).rejects.toThrow(/no root policy/);
@@ -103,14 +103,14 @@ describe("wrapMcp root policy", () => {
 
   it("refuses requirePersonRoot without a kelSource", async () => {
     const agent = await wrapMcp([tool], {
-      name: "gate", port: await freePort(), did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true,
+      name: "gate", port: await freePort(), did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true, isRevoked: null,
       requirePersonRoot: true, handlers: { aroha_quote: async () => ({ content: [] }) },
     });
     await expect(agent.start()).rejects.toThrow(/kelSource/);
   });
 
   it("rejects a self-issued root (the caller granting itself) — the hole this gate closes", async () => {
-    const { port, stop } = await start({ requireMandate: true, expectedRoot: HUMAN_DID });
+    const { port, stop } = await start({ requireMandate: true, isRevoked: null, expectedRoot: HUMAN_DID });
     try {
       const self = await issueIntentMandate(CALLER_DID, CALLER_DID, { spendLimitUsd: 1_000_000 }, callerPriv);
       const r = await call(port, "ping", self.token);
@@ -120,7 +120,7 @@ describe("wrapMcp root policy", () => {
   });
 
   it("trustedRoots accepts a listed root and rejects others", async () => {
-    const { port, stop } = await start({ requireMandate: true, trustedRoots: [HUMAN_DID] });
+    const { port, stop } = await start({ requireMandate: true, isRevoked: null, trustedRoots: [HUMAN_DID] });
     try {
       const ok = await issueIntentMandate(HUMAN_DID, CALLER_DID, { spendLimitUsd: 5 }, humanPriv);
       expect((await call(port, "ping", ok.token)).status).toBe(200);
@@ -129,6 +129,14 @@ describe("wrapMcp root policy", () => {
       expect(r.status).toBe(403);
       expect(r.body.error).toMatch(/not a trusted root/);
     } finally { stop(); }
+  });
+
+  it("refuses to start with requireMandate and nothing said about revocation", async () => {
+    const agent = await wrapMcp([tool], {
+      name: "gate", port: await freePort(), did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true, expectedRoot: HUMAN_DID,
+      handlers: { aroha_quote: async () => ({ content: [] }) },
+    });
+    await expect(agent.start()).rejects.toThrow(/isRevoked is not/);
   });
 
   it("consults isRevoked on the chain", async () => {
@@ -148,7 +156,7 @@ describe("wrapMcp priced calls", () => {
   it("charges each priced call against the payment mandate and refuses past its limit", async () => {
     const redemption = new InMemoryRedemptionStore();
     const { port, stop } = await start({
-      requireMandate: true, expectedRoot: HUMAN_DID, redemption, capabilityPrices: { aroha_quote: 4 },
+      requireMandate: true, isRevoked: null, expectedRoot: HUMAN_DID, redemption, capabilityPrices: { aroha_quote: 4 },
     });
     try {
       const { payment } = await paymentChain(10);
@@ -167,7 +175,7 @@ describe("wrapMcp priced calls", () => {
 
   it("a priced call needs a payment mandate, not an intent", async () => {
     const { port, stop } = await start({
-      requireMandate: true, expectedRoot: HUMAN_DID, redemption: new InMemoryRedemptionStore(), price: 1,
+      requireMandate: true, isRevoked: null, expectedRoot: HUMAN_DID, redemption: new InMemoryRedemptionStore(), price: 1,
     });
     try {
       const direct = await issueIntentMandate(HUMAN_DID, CALLER_DID, { spendLimitUsd: 10 }, humanPriv);
@@ -181,7 +189,7 @@ describe("wrapMcp priced calls", () => {
     const handler = vi.fn(async () => ({ content: [{ type: "text" as const, text: "x" }] }));
     const port = await freePort();
     const agent = await wrapMcp([tool], {
-      name: "gate", port, did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true, expectedRoot: HUMAN_DID,
+      name: "gate", port, did: BRIDGE_DID, resolvePublicKey: resolver, requireMandate: true, isRevoked: null, expectedRoot: HUMAN_DID,
       price: 1, handlers: { aroha_quote: handler },
       redemption: { tryRedeem: async () => { throw new Error("store down"); }, redeemedMicros: async () => 0 },
     });

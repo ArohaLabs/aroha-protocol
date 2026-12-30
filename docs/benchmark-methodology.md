@@ -85,11 +85,11 @@ Coordinator → Reserve (N participants) → Commit (partial) → Cancel (all)
 
 ### B6 — Mandate chain verification (offline)
 
-**What it measures:** Time for an agent to verify a two-link mandate chain (person → agent → agent) before acting: every signature, every attenuation step, root and grantee binding.  
+**What it measures:** Time for an agent to verify a mandate chain of 1, 2, 4 and 8 links before acting, one at a time, and a two-link chain (person → agent → agent) with 1, 16 and 64 checks in flight: every signature, every attenuation step, root and grantee binding.  
 **Why it matters:** This is the check Aroha adds to every delegated action. It needs no network call: `did:aroha:z` DIDs commit to their key, so no registry or identity-provider round trip is made.
 
 **Metrics:** p50 / p95 / p99 latency; token size in bytes  
-**Parameters:** 200 warm-up, 2,000 measured verifications, no revocation hook (add your revocation check's own latency)  
+**Parameters:** 200 warm-up, 1,000 measured verifications per depth, one process, `isRevoked: null` (add your revocation check's own latency)  
 **Run:** `npm run build && npm run benchmark:b6`
 
 ---
@@ -155,7 +155,7 @@ After each run, results are written to `benchmark-results/benchmark-YYYY-MM-DD.j
 
 ## Baseline Report (Placeholder)
 
-**ASSUMPTION:** B1–B5 have not been measured. B6 has one measurement on a developer laptop, which is indicative only; it must be re-run on the controlled environment below before it is quoted as a baseline.
+**ASSUMPTION:** B1–B5 have not been measured. B6 has been measured on developer machines only, which is indicative; it must be re-run on the controlled environment above before it is quoted as a baseline. No B6 figure includes a revocation check or any network time.
 
 | Scenario | p50 | p95 | p99 | Throughput | Date | SHA |
 |----------|-----|-----|-----|-----------|------|-----|
@@ -164,7 +164,23 @@ After each run, results are written to `benchmark-results/benchmark-YYYY-MM-DD.j
 | B3 Saga happy path | — | — | — | — | — | — |
 | B4 Cancel (N=5) | — | — | — | — | — | — |
 | B5 Ed25519 sign | — | — | — | — | — | — |
-| B6 Mandate chain, 2 links (single developer laptop, Windows 11, Node 24.14; not a controlled environment) | 3.64 ms | 4.38 ms | 5.26 ms | — | 2026-10-19 | 84003ae |
+| B6 Mandate chain, 2 links, JavaScript signature check (developer laptop, Windows 11, Node 24.14) | 3.64 ms | 4.38 ms | 5.26 ms | — | 2026-10-19 | 84003ae |
+| B6 Mandate chain, 2 links, JavaScript signature check (Ryzen 5 5600X, Windows 11, Node 22.23) | 6.81 ms | 7.61 ms | 8.80 ms | 146/s | 2026-12-30 | 344710d |
+
+B6 with the platform's Ed25519 (unreleased; Ryzen 5 5600X, Windows 11, Node 22.23, one process, 2026-12-30, the change that added this table):
+
+| Links | Token size | p50 | p95 | p99 |
+|---|---|---|---|---|
+| 1 | 670 B | 0.29 ms | 0.46 ms | 0.64 ms |
+| 2 | 1.4 kB | 0.57 ms | 1.05 ms | 1.34 ms |
+| 4 | 2.8 kB | 1.06 ms | 1.80 ms | 2.25 ms |
+| 8 (the default limit) | 5.6 kB | 1.81 ms | 2.65 ms | 3.62 ms |
+
+| 2 links, checks in flight | Checks per second | p50 | p99 |
+|---|---|---|---|
+| 1 | 1,997 | 0.43 ms | 0.98 ms |
+| 16 | 4,736 | 3.4 ms | 5.0 ms |
+| 64 | 4,150 | 14.0 ms | 43.5 ms |
 
 ---
 

@@ -111,6 +111,9 @@ describe("provider template", () => {
     const mandate = files.get("src/mandate.ts")!;
     expect(mandate).toContain("verifyMandateChain(token, resolveContentAddressedKey, {");
     expect(mandate).toContain("expectedRoot: ROOT_DID");
+    expect(mandate).toMatch(/isRevoked = REGISTRY_URL \? httpRevocationCheck\(REGISTRY_URL\) : null/);
+    expect(mandate).toMatch(/verifyMandateChain\([^;]*isRevoked,/);
+    expect(files.get(".env.example")).toContain("AROHA_MANDATE_REGISTRY_URL=");
     expect(mandate).toContain("expectedGrantee: envelope.from");
     expect(mandate).toContain("result.chainVerified !== true");
     expect(mandate).toContain("AROHA_MANDATE_ROOT_DID");

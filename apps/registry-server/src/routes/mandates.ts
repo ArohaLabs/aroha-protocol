@@ -259,7 +259,11 @@ mandateRoutes.post("/:mandateId/revoke", revokeLimiter, mandateBodyLimit, async 
   const repo = c.get("repo");
   const resolveKey = registryKeyResolver(repo, webIdentityResolverFor(c.env));
   const kelSource = kelSourceFor(repo);
-  const verified = await verifyMandateChain(token, resolveKey, { kelSource });
+  const verified = await verifyMandateChain(token, resolveKey, {
+    kelSource,
+    // Revoking is allowed on a chain that is already revoked: it only takes authority away.
+    isRevoked: null,
+  });
   if (!verified.valid || !verified.chain || !verified.mandate) {
     return c.json({ error: `mandate chain does not verify: ${verified.reason ?? "unknown"}` }, 400);
   }

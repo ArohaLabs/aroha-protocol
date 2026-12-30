@@ -273,9 +273,10 @@ export interface WrapMcpOptions {
   kelStore?: KelStore;
   /**
    * Revocation hook consulted for every link (e.g. httpRevocationCheck(registryUrl)).
-   * Strongly recommended for any priced tool.
+   * Required with requireMandate: start() refuses without it. `null` states
+   * that revocation is not checked, so a revoked mandate works until it expires.
    */
-  isRevoked?: MandateRevocationCheck;
+  isRevoked?: MandateRevocationCheck | null;
   /**
    * Where priced calls are charged against the payment mandate's cumulative
    * limit. Default: a per-process InMemoryRedemptionStore (logged) — use
@@ -505,6 +506,13 @@ export async function wrapMcp(
         throw new Error(
           "wrapMcp: requireMandate is set but no root policy is configured. Set expectedRoot, trustedRoots, " +
           "or a kelSource (person roots). Without one, any agent can sign itself a root mandate and it would be accepted."
+        );
+      }
+      // Governed mode has its own, stricter message for this below.
+      if (requireMandate && !governed && opts.isRevoked === undefined) {
+        throw new Error(
+          "wrapMcp: requireMandate is set but isRevoked is not. Pass a revocation hook (e.g. httpRevocationCheck(registryUrl)), " +
+          "or null to state that revocation is not checked. Without one, a revoked mandate would work until it expires."
         );
       }
       const anyPriced = resolvedTools.some((t) => priceOf(t) > 0);
@@ -900,7 +908,7 @@ interface MandateGate {
   requirePersonRoot: boolean;
   kelSource?: KelSource;
   kelStore?: KelStore;
-  isRevoked?: MandateRevocationCheck;
+  isRevoked?: MandateRevocationCheck | null;
   /** Set in governed mode: the governedVerification() options every chain is verified with. */
   profile?: GovernedVerificationOptions;
 }

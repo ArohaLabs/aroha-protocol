@@ -267,9 +267,8 @@ export interface MandateCheckOptions {
    * A hook that throws fails the verification (fail closed).
    *
    * `null` states explicitly that this verifier does not check revocation (a
-   * revoked mandate is then honoured until it expires). It behaves like
-   * omitting the hook, except that verifyMandateChain does not print its
-   * "ran without isRevoked" warning: the caller has already said so.
+   * revoked mandate is then honoured until it expires). verifyMandateChain
+   * needs one or the other: with neither it refuses the token.
    */
   isRevoked?: MandateRevocationCheck | null;
   /**
@@ -750,7 +749,10 @@ export async function verifyMandate(
  *     constraints narrow the parent's (checkNarrowing — re-run here because
  *     the attenuation-time check is only advisory), expiresAt ≤ parent's
  *   - time window: expiresAt, issuedAt, validFrom, validUntil
- *   - opts.isRevoked(mandateId) is false
+ *   - opts.isRevoked(mandateId, grantor) is false
+ *
+ * opts.isRevoked is REQUIRED: a hook, or `null` to say this verifier does not
+ * check revocation. Left out, every token is refused.
  *
  * A legacy v1 token is accepted only if it is itself a root.
  *
@@ -763,9 +765,9 @@ export async function verifyMandateChain(
   resolveKey: MandateKeyResolver = resolveContentAddressedKey,
   opts: VerifyMandateChainOptions = {}
 ): Promise<MandateVerificationResult> {
-  // Warn only when the hook was merely left out; `isRevoked: null` is the
-  // caller's explicit, documented opt-out and must not be nagged about.
-  if (opts.isRevoked === undefined) warnNoRevocationOnce();
+  // A gate that forgot the hook would honour a revoked mandate until it
+  // expires, and nothing would show it. Not checking has to be said out loud.
+  if (opts.isRevoked === undefined) return { valid: false, reason: REVOCATION_NOT_STATED };
 
   const parsed = parseMandateToken(token);
   if (typeof parsed === "string") return { valid: false, reason: parsed };
@@ -779,23 +781,9 @@ export async function verifyMandateChain(
   return verifyLinks([...parsed.ancestors, parsed.leaf], resolveKey, opts);
 }
 
-let revocationWarningShown = false;
-
-/**
- * One warning per process when a chain is verified with no revocation hook.
- * WHY a warning and not an error: the default stays non-breaking for callers
- * that verify offline (tests, audits, replays), but a production gate that
- * forgot the hook would otherwise honour a revoked mandate until it expires
- * and say nothing. Once per process so a busy verifier does not flood logs.
- */
-function warnNoRevocationOnce(): void {
-  if (revocationWarningShown) return;
-  revocationWarningShown = true;
-  console.warn(
-    "[aroha-credentials] verifyMandateChain ran without isRevoked: a revoked mandate is accepted until it expires. " +
-    "Pass a revocation hook (e.g. httpRevocationCheck), or use governedVerification() to require one."
-  );
-}
+const REVOCATION_NOT_STATED =
+  "isRevoked is required: pass a revocation hook (e.g. httpRevocationCheck(registryUrl)), " +
+  "or null to state that revocation is not checked";
 
 /** The first reason a chain fails on its own text, or null. Runs before any key is resolved. */
 function checkLinksBeforeKeys(links: MandateChainLink[], opts: VerifyMandateChainOptions, now: number, tolerance: number): string | null {

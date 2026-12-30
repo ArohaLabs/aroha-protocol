@@ -33,10 +33,12 @@ const payment = await attenuateToPayment(
 );
 
 // The flight agent verifies every link back to the human before acting.
-// In production, pass an `isRevoked` hook as well; the library warns if you do not.
+// In production, pass a revocation hook (for example httpRevocationCheck) in place
+// of null, which says that this offline example does not check revocation.
 const result = await verifyMandateChain(payment.token, undefined, {
   expectedRoot: humanDID,
   expectedGrantee: flightAgentDID,
+  isRevoked: null,
 });
 console.log("valid:", result.valid, "chainVerified:", result.chainVerified, "limit:", result.mandate?.constraints.spendLimitUsd);
 

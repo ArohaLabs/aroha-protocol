@@ -54,7 +54,7 @@ npm install @aroha-sdk/mcp-bridge
       handlers: {                                      // required: one entry per tool name
         "search-web": async (args) => ({ content: [{ type: "text", text: await mySearch(args) }] }),
       },
-      // Pricing: price: 0.005 needs requireMandate: true plus expectedRoot or trustedRoots;
+      // Pricing: price: 0.005 needs requireMandate: true, isRevoked, plus expectedRoot or trustedRoots;
       // start() refuses a priced tool without them.
     });
 
@@ -127,7 +127,7 @@ interface WrapMcpOptions {
   name: string;           // agent display name → derives the DID
   handlers: Record<string, (args: Record<string, unknown>) => Promise<McpToolCallResult>>; // one per tool
   resolvePublicKey: PublicKeyResolver; // caller DID → public key (no default)
-  requireMandate?: boolean;  // require a spending mandate; needs expectedRoot, trustedRoots or kelSource
+  requireMandate?: boolean;  // require a spending mandate; needs isRevoked, and expectedRoot, trustedRoots or kelSource
   port?: number;          // HTTP port (default: 3001)
   host?: string;          // bind address (default: "127.0.0.1")
   price?: number;         // USD per call (default: free); needs requireMandate

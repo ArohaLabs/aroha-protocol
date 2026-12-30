@@ -27,11 +27,14 @@ To wrap an existing MCP server instead, use `npx @aroha-sdk/cli convert --from m
 const result = await verifyMandateChain(token, resolveContentAddressedKey, {
   expectedRoot: ROOT_DID,
   expectedGrantee: envelope.from,
+  isRevoked, // from AROHA_MANDATE_REGISTRY_URL, or null (not checked)
 });
 if (!result.valid || result.chainVerified !== true) {
   reject(403, "Aroha_FORBIDDEN", `Mandate rejected: ${result.reason ?? "chain not verified"}`);
 }
 ```
+
+Set `AROHA_MANDATE_REGISTRY_URL` to check every link for revocation against that registry. Unset, a revoked mandate works until it expires, and the agent prints a warning at startup.
 
 If `AROHA_MANDATE_ROOT_DID` is unset, mandates are **not** enforced, and the agent prints a warning at startup. The older `AROHA_MANDATE_ISSUER_PUBLIC_KEY` setting is rejected at startup: a single issuer key cannot prove a delegated chain.
 

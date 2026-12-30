@@ -26,7 +26,7 @@ import {
   mandateSigningPayloadV2,
   resolveContentAddressedKey,
   verifyMandate,
-  verifyMandateChain,
+  verifyMandateChain as verifyChain,
   verifyTaskMandate,
   type SignedMandate,
 } from "./mandate.js";
@@ -38,6 +38,11 @@ import { canonicalizeJcs } from "./jcs.js";
 import { HTTP_MANDATE_HEADER, InMemoryHttpPresentationNonces, presentMandateHttp, verifyHttpMandateRequest } from "./http-mandate.js";
 import { verifyHttpSpendRequest } from "./http-spend.js";
 import { MapSpendingLedger } from "./spending-ledger.js";
+
+// verifyMandateChain refuses a call that says nothing about revocation (see
+// revocation-required.test.ts). These tests are about other rules, so they
+// state "not checked" unless a test passes its own hook.
+const verifyMandateChain: typeof verifyChain = (token, resolveKey, opts) => verifyChain(token, resolveKey, { isRevoked: null, ...opts });
 
 ed.etc.sha512Sync = (...m: Parameters<typeof sha512>) => sha512(...m);
 

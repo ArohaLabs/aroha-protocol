@@ -18,9 +18,14 @@ import { generateDid, type ArohaSpendingMandateBody } from "@aroha-sdk/core";
 import {
   issueTaskMandate, attenuateTaskMandate, checkTaskNarrowing, checkTaskConstraints, enforceTaskConstraints,
   verifyTaskMandate, TaskConstraintViolation, taskMandateSigningPayloadV2,
-  issueIntentMandate, attenuateToCart, verifyMandateChain, mandateSigningPayloadV2, type MandateChainLink,
+  issueIntentMandate, attenuateToCart, verifyMandateChain as verifyChain, mandateSigningPayloadV2, type MandateChainLink,
 } from "./mandate.js";
 import { canonicalizeJcs } from "./jcs.js";
+
+// verifyMandateChain refuses a call that says nothing about revocation (see
+// revocation-required.test.ts). These tests are about other rules, so they
+// state "not checked" unless a test passes its own hook.
+const verifyMandateChain: typeof verifyChain = (token, resolveKey, opts) => verifyChain(token, resolveKey, { isRevoked: null, ...opts });
 
 ed.etc.sha512Sync = (...m: Parameters<typeof sha512>) => sha512(...m);
 

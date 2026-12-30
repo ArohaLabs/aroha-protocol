@@ -40,7 +40,7 @@ does not pin the connection; see ``_refusal`` for exactly what is covered, and
 use ``allow_host``, a pinning ``fetch`` or an egress policy where it matters.
 
     resolve_key = create_mandate_key_resolver(web=True)
-    result = verify_mandate_chain(token, resolve_key, expected_root="https://agents.example.com/shopper")
+    result = verify_mandate_chain(token, resolve_key, expected_root="https://agents.example.com/shopper", is_revoked=None)
 """
 
 from __future__ import annotations

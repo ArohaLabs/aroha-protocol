@@ -25,6 +25,7 @@ const agent = serve("flight-agent", async (ctx) => {
   const { valid, chainVerified, mandate, reason } = await verifyMandateChain(token, undefined, {
     expectedRoot: process.env.AROHA_MANDATE_ROOT_DID,
     expectedGrantee: process.env.AROHA_AGENT_DID,
+    isRevoked: null, // not checked; pass httpRevocationCheck(registryUrl) in production
   });
   if (!valid || !chainVerified || !mandate) return `Mandate rejected: ${reason}`;
 

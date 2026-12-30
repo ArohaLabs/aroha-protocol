@@ -461,7 +461,7 @@ describe("wrapMcp", () => {
         port,
         did: "did:aroha:test-agent",
         resolvePublicKey: testResolver(),
-        requireMandate: true,
+        requireMandate: true, isRevoked: null,
         expectedRoot: GRANTOR_DID,
         handlers: { aroha_search: async () => ({ content: [{ type: "text", text: "ok" }] }) },
       });

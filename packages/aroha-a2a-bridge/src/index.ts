@@ -302,7 +302,7 @@ export interface A2AMandatePolicy {
   /** Highest-seen KEL memory, used with kelSource. */
   kelStore?: KelStore;
   /** Revocation hook consulted for every link. Strongly recommended. */
-  isRevoked?: (mandateId: string, grantor: string) => Promise<boolean>;
+  isRevoked?: ((mandateId: string, grantor: string) => Promise<boolean>) | null;
   /**
    * The leaf must be granted to this DID — normally the A2A caller's DID as
    * established by the A2A transport's own authentication.

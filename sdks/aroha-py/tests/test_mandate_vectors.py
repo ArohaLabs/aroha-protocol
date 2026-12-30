@@ -25,10 +25,17 @@ from aroha.mandate import (
     mandate_signing_payload_v2,
     resolve_content_addressed_key,
     verify_mandate,
-    verify_mandate_chain,
+    verify_mandate_chain as _verify_chain,
 )
 from aroha.timeutil import parse_iso_ms
 
+
+# verify_mandate_chain refuses a call that says nothing about revocation (see
+# test_revocation_required.py). These tests are about other rules, so they
+# state "not checked" unless a test passes its own hook.
+def verify_mandate_chain(*args, **kwargs):
+    kwargs.setdefault("is_revoked", None)
+    return _verify_chain(*args, **kwargs)
 
 def _find_vectors() -> Path | None:
     env = os.environ.get("AROHA_MANDATE_VECTORS")

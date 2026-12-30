@@ -23,7 +23,7 @@ const req = JSON.parse(input);
 async function run(req) {
   switch (req.op) {
     case "verifyMandateChain": {
-      const r = await cred.verifyMandateChain(req.token, undefined, { now: req.now });
+      const r = await cred.verifyMandateChain(req.token, undefined, { now: req.now, isRevoked: null });
       return { valid: r.valid, reason: r.reason ?? null, chainVerified: !!r.chainVerified, rootGrantor: r.rootGrantor ?? null,
                leafMandateId: r.mandate?.mandateId ?? null };
     }
